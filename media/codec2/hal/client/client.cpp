@@ -2381,6 +2381,13 @@ c2_status_t Codec2Client::createInterface(
                 if (status != C2_OK) {
                     return;
                 }
+                if (!i) {
+                    // Same check as the AIDL path above. The HAL can report OK with a null
+                    // interface (seen when the vendor Codec2 service is being killed), and
+                    // Interface's constructor would dereference it.
+                    status = C2_CORRUPTED;
+                    return;
+                }
                 *interface = std::make_shared<Interface>(i);
             });
     if (!transStatus.isOk()) {
